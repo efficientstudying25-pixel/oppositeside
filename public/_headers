@@ -1,0 +1,8 @@
+/whisper-test
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+/whisper-test.html
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: credentialless
+/whisper-worker.js
+  Cross-Origin-Embedder-Policy: credentialless

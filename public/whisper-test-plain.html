@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Whisper WASM test (plain)</title>
+<style>:root{color-scheme:light dark;--b:#8885;font:15px/1.5 system-ui,sans-serif}body{max-width:880px;margin:2rem auto;padding:0 1rem}
+button,select{padding:.4rem .7rem;margin:.2rem .2rem .2rem 0}pre{white-space:pre-wrap;border:1px solid var(--b);padding:.7rem;border-radius:6px;max-height:420px;overflow:auto}textarea{width:100%;height:5rem}</style></head><body>
+<h1>Whisper WASM test <small>(plain: no cross-origin isolation, single-threaded)</small></h1>
+<p>Use a fresh private window for a clean first-download measurement. Check the browser Task Manager (Chrome/Edge: Shift+Esc) for the tab's memory footprint too.</p>
+<p><select id="model"><option>onnx-community/whisper-tiny.en</option><option>onnx-community/whisper-base.en</option><option>onnx-community/whisper-small.en</option></select>
+<select id="device"><option>wasm</option><option>webgpu</option></select>
+<select id="dtype"><option>q8</option><option>q4</option><option>fp32</option></select>
+<select id="threads"><option>1</option><option>2</option><option selected>4</option></select>
+<button id="load">Load model</button></p>
+<p><button id="rec">Record</button> or audio file: <input type="file" id="file" accept="audio/*"></p>
+<p id="status">Idle.</p><textarea id="text" placeholder="Transcript (not sent anywhere)"></textarea>
+<p><button id="copy">Copy results JSON</button></p><pre id="out"></pre>
+<script type="module" src="whisper-test.js"></script></body></html>

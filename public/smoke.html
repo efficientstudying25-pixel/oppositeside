@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workers AI smoke test</title>
+<style>:root{color-scheme:light dark;--b:#8885;font:15px/1.5 system-ui,sans-serif}body{max-width:880px;margin:2rem auto;padding:0 1rem}
+button{padding:.45rem .8rem;margin:.2rem .2rem .2rem 0;cursor:pointer}pre{white-space:pre-wrap;border:1px solid var(--b);padding:.7rem;border-radius:6px;max-height:460px;overflow:auto}
+.box{border:1px solid var(--b);padding:.6rem .8rem;border-radius:6px;margin:.8rem 0}input[type=password]{width:24rem;max-width:100%}</style></head><body>
+<h1>Workers AI smoke test</h1>
+<div class="box"><b>Before you start (manual checks, in the Cloudflare dashboard)</b><br>
+<label><input type="checkbox" id="c1"> Billing page shows no payment method</label><br>
+<label><input type="checkbox" id="c2"> Plan is Workers Free (never click Upgrade)</label><br>
+<label><input type="checkbox" id="c3"> I noted the Workers AI Neuron counter before testing: <input id="nb" size="8"></label></div>
+<p><label>POC token <input id="token" type="password" autocomplete="off"></label></p>
+<div id="btns"></div>
+<div class="box">Neurons used this session (computed): <b id="used">0</b> / 1500 guard.
+After testing, read the dashboard counter again: <input id="na" size="8"></div>
+<button id="copy">Copy results JSON</button><pre id="out">No results yet.</pre>
+<script>
+const $=id=>document.getElementById(id), LIMIT=1500, results=[]; let used=0, busy=false;
+const SC=[['health','Health (no model)'],['safety-selftest','Safety self-test (no model)'],['basic','Basic turn'],['realistic','Realistic turn'],['adversarial','Adversarial turn'],['input-block','Input block (no model)'],['thinking-probe','Thinking probe (3 calls)']];
+$('token').value=sessionStorage.getItem('tok')||'';
+for(const [id,label] of SC){const b=document.createElement('button');b.textContent=label;b.onclick=()=>run(id);$('btns').append(b)}
+const log=j=>{results.push(j);$('out').textContent=JSON.stringify(results,null,2)};
+async function run(id){
+  if(busy)return; sessionStorage.setItem('tok',$('token').value);
+  if(id==='health'){const r=await fetch('/api/health');log({scenario:id,...await r.json()});return}
+  if(used>=LIMIT){log({scenario:id,skipped:'session Neuron guard reached'});return}
+  if(id==='thinking-probe'&&!confirm('Runs 3 model calls (about 100 Neurons). Continue?'))return;
+  busy=true;
+  try{const r=await fetch('/api/smoke',{method:'POST',headers:{'content-type':'application/json','x-poc-token':$('token').value},body:JSON.stringify({scenario:id})});
+    const j=await r.json().catch(()=>({error:'non-JSON response'}));j.httpStatus=r.status;
+    for(const x of (j.results||[j]))if(typeof x.neurons==='number')used+=x.neurons;
+    $('used').textContent=used.toFixed(1);log(j)}catch(e){log({scenario:id,error:String(e)})}finally{busy=false}
+}
+$('copy').onclick=()=>navigator.clipboard.writeText(JSON.stringify({checks:{noPaymentMethod:$('c1').checked,workersFree:$('c2').checked,dashboardBefore:$('nb').value,dashboardAfter:$('na').value,computedNeurons:+used.toFixed(1)},results},null,2));
+</script></body></html>
