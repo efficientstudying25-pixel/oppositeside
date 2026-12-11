@@ -1,0 +1,2 @@
+# Copy to .dev.vars and replace with a long random string (16+ chars). Never commit .dev.vars.
+POC_TOKEN=replace-with-a-long-random-string
