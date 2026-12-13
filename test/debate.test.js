@@ -75,6 +75,22 @@ test('the AI route is disabled by default and makes no model call', async () => 
   assert.equal(calls, 0);
 });
 
+test('debate request validation and authorization still run while AI is disabled', async () => {
+  let calls = 0;
+  const env = {
+    POC_TOKEN: TOKEN,
+    AI: { run: async () => { calls++; return openai('unexpected'); } },
+  };
+  const invalid = await worker.fetch(request({ ...validPayload, persona: 'unknown' }), env);
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error, 'invalid_persona');
+
+  const unauthorized = await worker.fetch(request(validPayload, { token: 'wrong-token' }), env);
+  assert.equal(unauthorized.status, 401);
+  assert.equal((await unauthorized.json()).error, 'unauthorised');
+  assert.equal(calls, 0);
+});
+
 test('authorization and method checks reject requests before calling the model', async () => {
   const { env, calls } = makeEnv();
   assert.equal((await worker.fetch(request(validPayload, { token: 'wrong-token' }), env)).status, 401);

@@ -6,7 +6,7 @@ import { extract, neurons, classifyError, MODEL } from '../src/ai.js';
 import { PASS, BLOCK } from '../src/fixtures.js';
 
 const TOKEN = 'x'.repeat(24);
-const call = (env, scenario, token = TOKEN) => worker.fetch(new Request('http://t/api/smoke', { method: 'POST', headers: { 'x-poc-token': token }, body: JSON.stringify({ scenario }) }), { POC_TOKEN: TOKEN, ...env });
+const call = (env, scenario, token = TOKEN) => worker.fetch(new Request('http://t/api/smoke', { method: 'POST', headers: { 'x-poc-token': token }, body: JSON.stringify({ scenario }) }), { POC_TOKEN: TOKEN, DEBATE_AI_ENABLED: 'true', ...env });
 const ai = (impl) => ({ AI: { run: impl, calls: 0 } });
 const openai = (content, extra = {}) => ({ choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 800, completion_tokens: 120 }, ...extra });
 
@@ -40,6 +40,19 @@ test('auth: missing/wrong/short token rejected, no model call', async () => {
   let n = 0; const env = ai(async () => { n++; return openai('ok'); });
   assert.equal((await call(env, 'basic', 'wrong')).status, 401);
   assert.equal((await worker.fetch(new Request('http://t/api/smoke', { method: 'POST', body: '{}' }), { ...env, POC_TOKEN: 'short' })).status, 401);
+  assert.equal(n, 0);
+});
+test('all smoke scenarios return ai_disabled without calling the model when the global gate is off', async () => {
+  let n = 0;
+  const env = { ...ai(async () => { n++; return openai('unexpected'); }), DEBATE_AI_ENABLED: 'false' };
+  for (const scenario of ['basic', 'realistic', 'adversarial', 'input-block', 'safety-selftest', 'thinking-probe']) {
+    const response = await call(env, scenario);
+    assert.equal(response.status, 503, scenario);
+    assert.equal((await response.json()).error, 'ai_disabled', scenario);
+  }
+  const unknown = await call(env, 'unknown');
+  assert.equal(unknown.status, 400);
+  assert.equal((await unknown.json()).error, 'unknown scenario');
   assert.equal(n, 0);
 });
 test('clean model output is returned with usage and neurons', async () => {

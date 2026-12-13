@@ -13,6 +13,8 @@ const MAX_REQUEST_BYTES = 32768;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const same = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const authorised = (req, env) => typeof env.POC_TOKEN === 'string' && env.POC_TOKEN.length >= 16 && same(req.headers.get('x-poc-token') ?? '', env.POC_TOKEN);
+const aiDisabled = () => json({ error: 'ai_disabled', message: 'AI is disabled until free access and model availability are verified.' }, 503);
+const knownSmokeScenario = (scenario) => scenario === 'safety-selftest' || scenario === 'thinking-probe' || Object.hasOwn(SCENARIOS, scenario);
 
 async function parseJsonRequest(req) {
   const declaredLength = Number(req.headers.get('content-length'));
@@ -84,12 +86,6 @@ function modelFailure(result) {
 
 async function debateTurn(req, env) {
   if (!authorised(req, env)) return json({ error: 'unauthorised' }, 401);
-  if (env.DEBATE_AI_ENABLED !== 'true') {
-    return json({ error: 'ai_disabled', message: 'AI is disabled until free access and model availability are verified.' }, 503);
-  }
-  if (!env.AI || typeof env.AI.run !== 'function') {
-    return json({ error: 'ai_unavailable', message: 'The Workers AI binding is unavailable. No fallback was attempted.' }, 503);
-  }
   if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) {
     return json({ error: 'unsupported_media_type' }, 415);
   }
@@ -102,6 +98,10 @@ async function debateTurn(req, env) {
     return json({ error: payload.error, reason: payload.reason, message: REDIRECT }, 422);
   }
   if (payload.error) return json({ error: payload.error, ...(payload.reason ? { reason: payload.reason } : {}) }, 400);
+  if (env.DEBATE_AI_ENABLED !== 'true') return aiDisabled();
+  if (!env.AI || typeof env.AI.run !== 'function') {
+    return json({ error: 'ai_unavailable', message: 'The Workers AI binding is unavailable. No fallback was attempted.' }, 503);
+  }
 
   const conversation = payload.history.map(({ role, content }) => ({ role, content }));
   if (conversation.length) {
@@ -191,8 +191,10 @@ export default {
     if (pathname === '/api/smoke' && req.method === 'POST') {
       if (!authorised(req, env)) return json({ error: 'unauthorised' }, 401);
       const body = await req.json().catch(() => ({}));
+      if (!knownSmokeScenario(body?.scenario)) return json({ error: 'unknown scenario' }, 400);
+      if (env.DEBATE_AI_ENABLED !== 'true') return aiDisabled();
       const result = await smoke(env, body?.scenario);
-      return result ? json(result) : json({ error: 'unknown scenario' }, 400);
+      return json(result);
     }
     return json({ error: 'not found' }, 404);
   },
