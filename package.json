@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node --test test/poc.test.js",
+    "test": "node --test test",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

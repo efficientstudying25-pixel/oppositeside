@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ee">
+  <title>OppositeSide — Debate studio</title>
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to debate setup</a>
+  <header class="topbar">
+    <a class="brand" href="./app.html" aria-label="OppositeSide home">
+      <span class="brand-mark" aria-hidden="true">O</span>
+      <span>opposite<span class="brand-light">side</span></span>
+    </a>
+    <div class="topbar-actions">
+      <span class="phase-pill"><span class="status-dot"></span> PRIVATE TEST · AI GATED</span>
+      <a class="poc-link" href="./">POC lab <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="eyebrow-rule"></span> MAKE ROOM FOR A BETTER ARGUMENT</p>
+      <h1 id="page-title">Ideas get stronger<br><span>when they're challenged.</span></h1>
+      <p class="intro-copy">Set the question. Choose the voice. Test a real, contextual response when the Worker is explicitly enabled.</p>
+    </section>
+
+    <div class="app-grid">
+      <section class="setup-card" aria-labelledby="setup-title">
+        <div class="section-topline">
+          <span class="step-index">01</span>
+          <span class="section-label">YOUR DEBATE</span>
+          <span class="section-rule"></span>
+        </div>
+        <h2 id="setup-title">Set the stage</h2>
+        <p class="section-description">A thoughtful exchange starts with a clear question and your honest first take.</p>
+
+        <form id="debate-form" novalidate>
+          <div class="field">
+            <label for="topic">What do you want to debate?<span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea id="topic" name="topic" rows="2" maxlength="140" placeholder="e.g. Should cities ban private cars downtown?" aria-describedby="topic-help topic-count" required></textarea>
+            <div class="field-foot">
+              <span id="topic-help">Keep it focused. One question is plenty.</span>
+              <span id="topic-count" class="counter">0 / 140</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="opening">Your opening argument<span class="required-mark" aria-hidden="true">*</span></label>
+            <textarea id="opening" name="opening" rows="4" maxlength="600" placeholder="What do you think, and why?" aria-describedby="opening-help opening-count" required></textarea>
+            <div class="field-foot">
+              <span id="opening-help">This is your starting point, not a final answer.</span>
+              <span id="opening-count" class="counter">0 / 600</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="access-token">Private Worker access token</label>
+            <input id="access-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="token-help">
+            <p id="token-help" class="field-note">Sent to this Worker only; never stored in the page. The AI endpoint remains disabled unless an operator explicitly verifies free access and enables it.</p>
+          </div>
+
+          <fieldset class="choice-fieldset persona-fieldset">
+            <legend>Choose your debate partner</legend>
+            <p class="fieldset-hint">Each brings a different way of thinking.</p>
+            <div class="persona-grid">
+              <label class="persona-choice is-selected">
+                <input type="radio" name="persona" value="intellectual-challenger" checked>
+                <span class="persona-card">
+                  <span class="avatar avatar--challenger" data-state="idle" aria-hidden="true"><span class="avatar-face"><i></i><b></b></span><span class="avatar-body"></span></span>
+                  <span class="persona-copy"><strong>Intellectual<br>Challenger</strong><small>Question the premise</small></span>
+                  <span class="radio-mark" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="persona-choice">
+                <input type="radio" name="persona" value="competitive-debater">
+                <span class="persona-card">
+                  <span class="avatar avatar--competitive" data-state="idle" aria-hidden="true"><span class="avatar-face"><i></i><b></b></span><span class="avatar-body"></span></span>
+                  <span class="persona-copy"><strong>Competitive<br>Debater</strong><small>Press every point</small></span>
+                  <span class="radio-mark" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="persona-choice">
+                <input type="radio" name="persona" value="friendly-intellectual">
+                <span class="persona-card">
+                  <span class="avatar avatar--friendly" data-state="idle" aria-hidden="true"><span class="avatar-face"><i></i><b></b></span><span class="avatar-body"></span></span>
+                  <span class="persona-copy"><strong>Friendly<br>Intellectual</strong><small>Explore with care</small></span>
+                  <span class="radio-mark" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="persona-choice">
+                <input type="radio" name="persona" value="adaptive-debater">
+                <span class="persona-card">
+                  <span class="avatar avatar--adaptive" data-state="idle" aria-hidden="true"><span class="avatar-face"><i></i><b></b></span><span class="avatar-body"></span></span>
+                  <span class="persona-copy"><strong>Adaptive<br>Debater</strong><small>Meet your energy</small></span>
+                  <span class="radio-mark" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-fieldset intensity-fieldset">
+            <legend>Set the intensity</legend>
+            <div class="intensity-options">
+              <label class="intensity-choice is-selected"><input type="radio" name="intensity" value="moderate" checked><span>Moderate</span></label>
+              <label class="intensity-choice"><input type="radio" name="intensity" value="strong"><span>Strong</span></label>
+              <label class="intensity-choice"><input type="radio" name="intensity" value="extreme"><span>Extreme</span></label>
+            </div>
+          </fieldset>
+
+          <div class="avatar-preview">
+            <div class="avatar-preview-copy">
+              <label for="avatar-state">Avatar motion preview</label>
+              <p>Visual states only — not live AI activity.</p>
+            </div>
+            <select id="avatar-state" name="avatar-state" aria-label="Choose an illustrative avatar state">
+              <option value="idle">Idle</option>
+              <option value="listening">Listening</option>
+              <option value="thinking">Thinking</option>
+              <option value="speaking">Speaking</option>
+            </select>
+            <span id="featured-avatar" class="avatar avatar--challenger avatar-featured" data-state="idle" role="img" aria-label="Intellectual Challenger avatar, idle visual preview"><span class="avatar-face"><i></i><b></b></span><span class="avatar-body"></span></span>
+          </div>
+
+          <div id="form-errors" class="form-errors" role="alert" hidden></div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Start debate <span aria-hidden="true">→</span></button>
+            <button class="quiet-button" id="reset-form" type="button">Reset draft</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="chat-card" aria-labelledby="chat-title">
+        <header class="chat-header">
+          <div>
+            <div class="section-topline chat-topline">
+              <span class="step-index">02</span>
+              <span class="section-label">THE DEBATE ROOM</span>
+            </div>
+            <h2 id="chat-title" tabindex="-1">Your debate, in context.</h2>
+          </div>
+          <span class="local-badge"><span aria-hidden="true">◉</span> AI GATED</span>
+        </header>
+
+        <div id="connection-notice" class="connection-notice">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p><strong>AI is disabled by default.</strong> When explicitly enabled, debate text is sent to the configured model. Do not enter sensitive personal information. No paid fallback or automatic retry is used.</p>
+        </div>
+
+        <p id="app-status" class="runtime-status" role="status" aria-live="polite">Loading your debate workspace…</p>
+        <div id="chat-error" class="chat-error" role="alert" tabindex="-1" hidden></div>
+
+        <div id="chat-body" class="chat-body" aria-live="polite" aria-relevant="additions text">
+          <div id="chat-empty" class="empty-state">
+            <span class="empty-orbit" aria-hidden="true"><span></span><span></span><span></span></span>
+            <p class="empty-kicker">A good debate begins here</p>
+            <p>Your opening argument and the model's real response will appear here after the Worker is configured and enabled.</p>
+            <span class="empty-footnote">No demo responses</span>
+          </div>
+          <div id="chat-thread" class="chat-thread" hidden>
+            <div class="topic-banner">
+              <span class="message-label">THE QUESTION</span>
+              <p id="session-topic"></p>
+            </div>
+            <div id="chat-messages" class="message-list"></div>
+            <p id="chat-pending" class="chat-pending" role="status" hidden>Waiting for the configured model response…</p>
+            <div class="session-details">
+              <span id="session-persona"></span>
+              <span class="detail-divider" aria-hidden="true"></span>
+              <span id="session-intensity"></span>
+            </div>
+          </div>
+        </div>
+
+        <form id="reply-form" class="reply-form" hidden>
+          <label for="reply-input">Your next argument</label>
+          <textarea id="reply-input" maxlength="1500" rows="3" placeholder="Respond to the point or ask a follow-up question." aria-describedby="turn-help"></textarea>
+          <div class="reply-actions">
+            <span id="turn-help">Up to six user turns per debate.</span>
+            <button class="primary-button" type="submit">Send argument <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <footer class="chat-footer">
+          <span class="footer-lock" aria-hidden="true">⌑</span>
+          <span>Conversation context stays in this tab and is sent to the configured Worker for each turn.</span>
+        </footer>
+      </section>
+    </div>
+
+    <footer class="page-footer">
+      <span>OppositeSide <span aria-hidden="true">·</span> Private AI test</span>
+      <span>Built for curiosity, not for winning.</span>
+    </footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
